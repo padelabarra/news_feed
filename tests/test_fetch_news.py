@@ -297,8 +297,6 @@ def test_main_calls_pipeline_and_writes_file(tmp_path, monkeypatch):
     monkeypatch.setenv("SENDER_PASSWORD", "apppassword")
     monkeypatch.setenv("RECEIVER_EMAIL", "receiver@example.com")
 
-    fake_article = {"title": "Test", "url": "https://example.com", "summary": "", "source": "Test"}
-
     with patch("fetch_news.feedparser.parse") as mock_parse, \
          patch("fetch_news.smtplib.SMTP_SSL") as mock_smtp:
         mock_feed = MagicMock()
