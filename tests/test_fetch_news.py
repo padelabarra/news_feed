@@ -147,3 +147,15 @@ def test_categorize_matches_in_summary():
     ]
     result = categorize_articles(articles)
     assert len(result["United States"]) == 1
+
+
+def test_categorize_first_match_wins():
+    # "inflation" hits United States; if order mattered, "markets" would hit Global & Macro first
+    # This article has keywords for both categories; it should land only in the first-matching one
+    articles = [
+        {"title": "US inflation and global markets update", "summary": "", "url": "https://example.com/9", "source": "CBS"},
+    ]
+    result = categorize_articles(articles)
+    # "markets" (Global & Macro) appears first in CATEGORIES, so this article lands there
+    assert len(result["Global & Macro"]) == 1
+    assert len(result["United States"]) == 0
