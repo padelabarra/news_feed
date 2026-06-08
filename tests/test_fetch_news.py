@@ -53,3 +53,34 @@ def test_fetch_feed_empty_feed():
         articles = fetch_feed("https://example.com/rss", "Empty Source")
 
     assert articles == []
+
+
+from fetch_news import deduplicate
+
+
+def test_deduplicate_by_url():
+    articles = [
+        {"title": "Article One", "url": "https://example.com/1", "summary": "", "source": "A"},
+        {"title": "Article One Copy", "url": "https://example.com/1", "summary": "", "source": "B"},
+    ]
+    result = deduplicate(articles)
+    assert len(result) == 1
+    assert result[0]["title"] == "Article One"
+
+
+def test_deduplicate_by_title():
+    articles = [
+        {"title": "Same Title", "url": "https://example.com/1", "summary": "", "source": "A"},
+        {"title": "Same Title", "url": "https://example.com/2", "summary": "", "source": "B"},
+    ]
+    result = deduplicate(articles)
+    assert len(result) == 1
+
+
+def test_deduplicate_keeps_unique_articles():
+    articles = [
+        {"title": "Article One", "url": "https://example.com/1", "summary": "", "source": "A"},
+        {"title": "Article Two", "url": "https://example.com/2", "summary": "", "source": "B"},
+    ]
+    result = deduplicate(articles)
+    assert len(result) == 2
