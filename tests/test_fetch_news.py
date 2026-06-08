@@ -224,7 +224,7 @@ def test_send_email_ssl_port_465(monkeypatch):
     monkeypatch.setenv("RECEIVER_EMAIL", "receiver@example.com")
 
     mock_server = MagicMock()
-    with patch("smtplib.SMTP_SSL") as mock_smtp_ssl:
+    with patch("fetch_news.smtplib.SMTP_SSL") as mock_smtp_ssl:
         mock_smtp_ssl.return_value.__enter__ = MagicMock(return_value=mock_server)
         mock_smtp_ssl.return_value.__exit__ = MagicMock(return_value=False)
         send_email("<html>content</html>", "2026-06-06")
@@ -244,7 +244,7 @@ def test_send_email_starttls_port_587(monkeypatch):
     monkeypatch.setenv("RECEIVER_EMAIL", "receiver@example.com")
 
     mock_server = MagicMock()
-    with patch("smtplib.SMTP") as mock_smtp:
+    with patch("fetch_news.smtplib.SMTP") as mock_smtp:
         mock_smtp.return_value.__enter__ = MagicMock(return_value=mock_server)
         mock_smtp.return_value.__exit__ = MagicMock(return_value=False)
         send_email("<html>content</html>", "2026-06-06")
@@ -262,7 +262,7 @@ def test_send_email_subject_contains_date(monkeypatch):
     monkeypatch.setenv("RECEIVER_EMAIL", "receiver@example.com")
 
     mock_server = MagicMock()
-    with patch("smtplib.SMTP_SSL") as mock_smtp_ssl:
+    with patch("fetch_news.smtplib.SMTP_SSL") as mock_smtp_ssl:
         mock_smtp_ssl.return_value.__enter__ = MagicMock(return_value=mock_server)
         mock_smtp_ssl.return_value.__exit__ = MagicMock(return_value=False)
         send_email("<html>content</html>", "2026-06-06")
@@ -275,3 +275,15 @@ def test_send_email_subject_contains_date(monkeypatch):
     assert "2026-06-06" in decoded_subject
     assert "Daily Macro Brief" in decoded_subject
     assert "📊" in decoded_subject
+
+
+def test_send_email_unsupported_port_raises(monkeypatch):
+    monkeypatch.setenv("SMTP_SERVER", "smtp.example.com")
+    monkeypatch.setenv("SMTP_PORT", "25")
+    monkeypatch.setenv("SENDER_EMAIL", "sender@example.com")
+    monkeypatch.setenv("SENDER_PASSWORD", "apppassword")
+    monkeypatch.setenv("RECEIVER_EMAIL", "receiver@example.com")
+
+    import pytest
+    with pytest.raises(ValueError, match="Unsupported SMTP_PORT"):
+        send_email("<html>content</html>", "2026-06-06")
