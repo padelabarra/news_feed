@@ -278,6 +278,23 @@ def test_send_email_subject_contains_date(monkeypatch):
     assert "📊" in decoded_subject
 
 
+def test_send_email_uses_smtp_username_when_set(monkeypatch):
+    monkeypatch.setenv("SMTP_SERVER", "in-v3.mailjet.com")
+    monkeypatch.setenv("SMTP_PORT", "587")
+    monkeypatch.setenv("SMTP_USERNAME", "apikey123")
+    monkeypatch.setenv("SENDER_EMAIL", "sender@example.com")
+    monkeypatch.setenv("SENDER_PASSWORD", "secretkey")
+    monkeypatch.setenv("RECEIVER_EMAIL", "receiver@example.com")
+
+    mock_server = MagicMock()
+    with patch("fetch_news.smtplib.SMTP") as mock_smtp:
+        mock_smtp.return_value.__enter__ = MagicMock(return_value=mock_server)
+        mock_smtp.return_value.__exit__ = MagicMock(return_value=False)
+        send_email("<html>content</html>", "2026-06-08")
+
+    mock_server.login.assert_called_once_with("apikey123", "secretkey")
+
+
 def test_send_email_unsupported_port_raises(monkeypatch):
     monkeypatch.setenv("SMTP_SERVER", "smtp.example.com")
     monkeypatch.setenv("SMTP_PORT", "25")

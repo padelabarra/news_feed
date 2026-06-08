@@ -126,6 +126,7 @@ def send_email(html_content: str, report_date: str) -> None:
     sender = os.environ["SENDER_EMAIL"]
     password = os.environ["SENDER_PASSWORD"]
     receiver = os.environ["RECEIVER_EMAIL"]
+    smtp_username = os.environ.get("SMTP_USERNAME", sender)
 
     msg = MIMEMultipart("alternative")
     msg["Subject"] = f"📊 Daily Macro Brief: {report_date}"
@@ -136,12 +137,12 @@ def send_email(html_content: str, report_date: str) -> None:
     context = ssl.create_default_context()
     if smtp_port == 465:
         with smtplib.SMTP_SSL(smtp_server, smtp_port, context=context) as server:
-            server.login(sender, password)
+            server.login(smtp_username, password)
             server.sendmail(sender, receiver, msg.as_string())
     elif smtp_port == 587:
         with smtplib.SMTP(smtp_server, smtp_port) as server:
             server.starttls(context=context)
-            server.login(sender, password)
+            server.login(smtp_username, password)
             server.sendmail(sender, receiver, msg.as_string())
     else:
         raise ValueError(f"Unsupported SMTP_PORT {smtp_port}. Use 465 (SSL) or 587 (STARTTLS).")
