@@ -1,5 +1,5 @@
 from unittest.mock import patch, MagicMock
-from fetch_news import fetch_feed, deduplicate, categorize_articles, generate_markdown
+from fetch_news import fetch_feed, deduplicate, categorize_articles, generate_markdown, send_email
 
 
 def test_fetch_feed_returns_articles():
@@ -214,3 +214,59 @@ def test_generate_markdown_no_summary_no_double_blank():
     result = generate_markdown(categories, "2026-06-06")
     assert "\n\n\n" not in result
     assert "> " not in result  # no blockquote for empty summary
+
+
+def test_send_email_ssl_port_465(monkeypatch):
+    monkeypatch.setenv("SMTP_SERVER", "smtp.gmail.com")
+    monkeypatch.setenv("SMTP_PORT", "465")
+    monkeypatch.setenv("SENDER_EMAIL", "sender@example.com")
+    monkeypatch.setenv("SENDER_PASSWORD", "apppassword")
+    monkeypatch.setenv("RECEIVER_EMAIL", "receiver@example.com")
+
+    mock_server = MagicMock()
+    with patch("smtplib.SMTP_SSL") as mock_smtp_ssl:
+        mock_smtp_ssl.return_value.__enter__ = MagicMock(return_value=mock_server)
+        mock_smtp_ssl.return_value.__exit__ = MagicMock(return_value=False)
+        send_email("<html>content</html>", "2026-06-06")
+
+    mock_server.login.assert_called_once_with("sender@example.com", "apppassword")
+    mock_server.sendmail.assert_called_once()
+    args = mock_server.sendmail.call_args[0]
+    assert args[0] == "sender@example.com"
+    assert args[1] == "receiver@example.com"
+
+
+def test_send_email_starttls_port_587(monkeypatch):
+    monkeypatch.setenv("SMTP_SERVER", "smtp.gmail.com")
+    monkeypatch.setenv("SMTP_PORT", "587")
+    monkeypatch.setenv("SENDER_EMAIL", "sender@example.com")
+    monkeypatch.setenv("SENDER_PASSWORD", "apppassword")
+    monkeypatch.setenv("RECEIVER_EMAIL", "receiver@example.com")
+
+    mock_server = MagicMock()
+    with patch("smtplib.SMTP") as mock_smtp:
+        mock_smtp.return_value.__enter__ = MagicMock(return_value=mock_server)
+        mock_smtp.return_value.__exit__ = MagicMock(return_value=False)
+        send_email("<html>content</html>", "2026-06-06")
+
+    mock_server.starttls.assert_called_once()
+    mock_server.login.assert_called_once_with("sender@example.com", "apppassword")
+    mock_server.sendmail.assert_called_once()
+
+
+def test_send_email_subject_contains_date(monkeypatch):
+    monkeypatch.setenv("SMTP_SERVER", "smtp.gmail.com")
+    monkeypatch.setenv("SMTP_PORT", "465")
+    monkeypatch.setenv("SENDER_EMAIL", "sender@example.com")
+    monkeypatch.setenv("SENDER_PASSWORD", "apppassword")
+    monkeypatch.setenv("RECEIVER_EMAIL", "receiver@example.com")
+
+    mock_server = MagicMock()
+    with patch("smtplib.SMTP_SSL") as mock_smtp_ssl:
+        mock_smtp_ssl.return_value.__enter__ = MagicMock(return_value=mock_server)
+        mock_smtp_ssl.return_value.__exit__ = MagicMock(return_value=False)
+        send_email("<html>content</html>", "2026-06-06")
+
+    raw_message = mock_server.sendmail.call_args[0][2]
+    assert "2026-06-06" in raw_message
+    assert "Daily Macro Brief" in raw_message

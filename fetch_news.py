@@ -100,3 +100,28 @@ def generate_markdown(categories: dict[str, list[dict]], report_date: str) -> st
 
     lines.append(RAW_DATA_LINKS)
     return "\n".join(lines)
+
+
+def send_email(html_content: str, report_date: str) -> None:
+    smtp_server = os.environ["SMTP_SERVER"]
+    smtp_port = int(os.environ["SMTP_PORT"])
+    sender = os.environ["SENDER_EMAIL"]
+    password = os.environ["SENDER_PASSWORD"]
+    receiver = os.environ["RECEIVER_EMAIL"]
+
+    msg = MIMEMultipart("alternative")
+    msg["Subject"] = f"Daily Macro Brief: {report_date}"
+    msg["From"] = sender
+    msg["To"] = receiver
+    msg.attach(MIMEText(html_content, "html", "utf-8"))
+
+    context = ssl.create_default_context()
+    if smtp_port == 465:
+        with smtplib.SMTP_SSL(smtp_server, smtp_port, context=context) as server:
+            server.login(sender, password)
+            server.sendmail(sender, receiver, msg.as_string())
+    else:
+        with smtplib.SMTP(smtp_server, smtp_port) as server:
+            server.starttls(context=context)
+            server.login(sender, password)
+            server.sendmail(sender, receiver, msg.as_string())
