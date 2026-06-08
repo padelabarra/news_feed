@@ -9,7 +9,7 @@ Fetches macroeconomic RSS feeds, filters by keyword, generates a daily digest, a
 ### 2. Create a Gmail App Password
 
 1. Go to [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords)
-2. Sign in and select **Mail** + **Other (Custom name)** → name it "DailyBrief"
+2. Sign in → type `DailyBrief` in the app name field → click **Create**
 3. Copy the 16-character App Password shown
 
 > **Important:** App Passwords only work when 2-Step Verification is enabled on your Google account.
@@ -23,7 +23,7 @@ Go to **Settings → Secrets and variables → Actions → New repository secret
 | `SMTP_SERVER` | `smtp.gmail.com` | Gmail SMTP server |
 | `SMTP_PORT` | `465` | Use 465 for SSL, 587 for STARTTLS |
 | `SENDER_EMAIL` | `youremail@gmail.com` | Gmail address that sends the brief |
-| `SENDER_PASSWORD` | `abcd efgh ijkl mnop` | The 16-char App Password from step 2 |
+| `SENDER_PASSWORD` | `abcd efgh ijkl mnop` | The 16-char App Password (copy without spaces) |
 | `RECEIVER_EMAIL` | `yourinbox@gmail.com` | Where the brief is delivered |
 
 ### 4. Enable the workflow
@@ -35,6 +35,8 @@ The pipeline runs automatically at **11:00 UTC daily** (~7 AM or 8 AM Chile time
 To trigger it immediately: **Actions → Daily Macro News Brief → Run workflow**.
 
 ## Local Testing
+
+> **Warning:** Running this script will send a real email to `RECEIVER_EMAIL`. Ensure your secrets are set correctly before running.
 
 ```bash
 pip install -r requirements.txt
