@@ -127,3 +127,41 @@ def send_email(html_content: str, report_date: str) -> None:
             server.sendmail(sender, receiver, msg.as_string())
     else:
         raise ValueError(f"Unsupported SMTP_PORT {smtp_port}. Use 465 (SSL) or 587 (STARTTLS).")
+
+
+FEEDS: list[tuple[str, str]] = [
+    ("https://search.cnbc.com/rs/search/combinedseo/search.news?output=rss&query=finance", "CNBC International"),
+    ("https://www.apnews.com/rss", "AP News"),
+    ("https://feeds.npr.org/1006/rss.xml", "NPR Business"),
+    ("https://www.cbsnews.com/rss/", "CBS News"),
+    ("http://www.chinadaily.com.cn/rss/bizchina_rss.xml", "China Daily"),
+    ("https://www.cgtn.com/rss/business.xml", "CGTN Business"),
+    ("https://feeds.bbci.co.uk/mundo/rss.xml", "BBC Mundo"),
+    ("https://www.infobae.com/feeds/rss/", "Infobae"),
+    ("https://rudo.video/rss/biobiochile/economia", "BioBioChile"),
+    ("https://www.elmostrador.cl/feed/", "El Mostrador"),
+    ("https://www.cooperativa.cl/noticias/site/tax/port/all/rss____1.xml", "Cooperativa"),
+]
+
+
+def main() -> None:
+    today = date.today().isoformat()
+
+    all_articles: list[dict] = []
+    for url, source in FEEDS:
+        all_articles.extend(fetch_feed(url, source))
+
+    all_articles = deduplicate(all_articles)
+    categories = categorize_articles(all_articles)
+    markdown_content = generate_markdown(categories, today)
+
+    with open("daily_brief.md", "w", encoding="utf-8") as f:
+        f.write(markdown_content)
+
+    html_content = md_lib.markdown(markdown_content, extensions=["extra"])
+    send_email(html_content, today)
+    print(f"Daily brief generated and sent for {today}")
+
+
+if __name__ == "__main__":
+    main()
