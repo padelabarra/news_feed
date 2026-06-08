@@ -57,3 +57,24 @@ You can also inspect the generated `daily_brief.md` before email dispatch.
 ```bash
 pytest tests/ -v
 ```
+
+## Sources
+
+The pipeline fetches from these free, publicly accessible RSS feeds:
+
+| Region | Outlet | Notes |
+|--------|--------|-------|
+| Global & Macro | Bloomberg Markets | Real-time market and finance news |
+| Global & Macro | Bloomberg World | Broader global economic coverage |
+| Global & Macro | Asia Times | Asia-Pacific political economy |
+| United States | NPR Business | US economy and policy |
+| United States | Yahoo Finance | Markets, earnings, macro data |
+| China | SCMP China | South China Morning Post — China politics and economy |
+| China | SCMP Business | South China Morning Post — Asia business |
+| Latin America | BBC Mundo | Spanish-language LATAM coverage |
+| Latin America | Perfil | Argentine business and politics |
+| Latin America | MercoPress | South Atlantic and LATAM English-language news |
+| Chile | Cooperativa | Chile news and general coverage |
+| Chile | La Tercera | Chilean newspaper, economy and politics |
+
+To add or replace a feed, edit the `FEEDS` list in `fetch_news.py`.
