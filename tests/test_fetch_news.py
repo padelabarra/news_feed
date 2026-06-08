@@ -1,5 +1,5 @@
 from unittest.mock import patch, MagicMock
-from fetch_news import fetch_feed, deduplicate
+from fetch_news import fetch_feed, deduplicate, categorize_articles
 
 
 def test_fetch_feed_returns_articles():
@@ -90,3 +90,60 @@ def test_deduplicate_empty_url_articles_not_collapsed():
     ]
     result = deduplicate(articles)
     assert len(result) == 2
+
+
+def test_categorize_global_macro():
+    articles = [
+        {"title": "Global markets rally on supply chain news", "summary": "", "url": "https://example.com/1", "source": "CNBC"},
+    ]
+    result = categorize_articles(articles)
+    assert len(result["Global & Macro"]) == 1
+
+
+def test_categorize_us():
+    articles = [
+        {"title": "Federal Reserve raises rates", "summary": "", "url": "https://example.com/2", "source": "NPR"},
+    ]
+    result = categorize_articles(articles)
+    assert len(result["United States"]) == 1
+
+
+def test_categorize_china():
+    articles = [
+        {"title": "Beijing announces new yuan policy", "summary": "", "url": "https://example.com/3", "source": "CGTN"},
+    ]
+    result = categorize_articles(articles)
+    assert len(result["China"]) == 1
+
+
+def test_categorize_latam():
+    articles = [
+        {"title": "Argentina announces economic reforms", "summary": "", "url": "https://example.com/4", "source": "Infobae"},
+    ]
+    result = categorize_articles(articles)
+    assert len(result["Latin America (LATAM)"]) == 1
+
+
+def test_categorize_chile():
+    articles = [
+        {"title": "Chile copper production hits record", "summary": "", "url": "https://example.com/5", "source": "BioBioChile"},
+    ]
+    result = categorize_articles(articles)
+    assert len(result["Chile Focus"]) == 1
+
+
+def test_categorize_excludes_irrelevant():
+    articles = [
+        {"title": "Soccer team wins championship", "summary": "Great match", "url": "https://example.com/6", "source": "Sports"},
+    ]
+    result = categorize_articles(articles)
+    total = sum(len(v) for v in result.values())
+    assert total == 0
+
+
+def test_categorize_matches_in_summary():
+    articles = [
+        {"title": "Economic update", "summary": "The Fed raised rates again", "url": "https://example.com/7", "source": "CBS"},
+    ]
+    result = categorize_articles(articles)
+    assert len(result["United States"]) == 1
