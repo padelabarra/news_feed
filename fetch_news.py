@@ -147,17 +147,23 @@ def send_email(html_content: str, report_date: str) -> None:
 
 
 FEEDS: list[tuple[str, str]] = [
-    ("https://search.cnbc.com/rs/search/combinedseo/search.news?output=rss&query=finance", "CNBC International"),
-    ("https://www.apnews.com/rss", "AP News"),
+    # Global & Macro
+    ("https://feeds.bloomberg.com/markets/news.rss", "Bloomberg Markets"),
+    ("https://feeds.bloomberg.com/news.rss", "Bloomberg World"),
+    ("https://www.asiatimes.com/feed/", "Asia Times"),
+    # United States
     ("https://feeds.npr.org/1006/rss.xml", "NPR Business"),
-    ("https://www.cbsnews.com/rss/", "CBS News"),
-    ("http://www.chinadaily.com.cn/rss/bizchina_rss.xml", "China Daily"),
-    ("https://www.cgtn.com/rss/business.xml", "CGTN Business"),
+    ("https://finance.yahoo.com/news/rssindex", "Yahoo Finance"),
+    # China
+    ("http://www.scmp.com/rss/4/feed/", "SCMP China"),
+    ("http://www.scmp.com/rss/5/feed/", "SCMP Business"),
+    # Latin America
     ("https://feeds.bbci.co.uk/mundo/rss.xml", "BBC Mundo"),
-    ("https://www.infobae.com/feeds/rss/", "Infobae"),
-    ("https://rudo.video/rss/biobiochile/economia", "BioBioChile"),
-    ("https://www.elmostrador.cl/feed/", "El Mostrador"),
+    ("https://www.perfil.com/feed", "Perfil Argentina"),
+    ("https://en.mercopress.com/rss", "MercoPress"),
+    # Chile
     ("https://www.cooperativa.cl/noticias/site/tax/port/all/rss____1.xml", "Cooperativa"),
+    ("https://www.latercera.com/rss/", "La Tercera"),
 ]
 
 
