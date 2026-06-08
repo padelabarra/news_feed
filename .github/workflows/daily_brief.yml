@@ -25,6 +25,9 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      - name: Run tests
+        run: pytest tests/ -v
+
       - name: Run news aggregator and email dispatch
         env:
           SMTP_SERVER: ${{ secrets.SMTP_SERVER }}

@@ -46,14 +46,15 @@ CATEGORIES: dict[str, list[str]] = {
     "Global & Macro": [
         "macroeconomy", "markets", "commodities", "supply chain", "global trade",
         "equity", "bonds", "interest rate", "central bank", "gdp", "trade deficit", "monetary",
+        "manufacturing",
     ],
     "United States": [
         "usa", "us economy", "washington", "dollar", "inflation", "treasury",
-        "wall street", "fed", "rates",
+        "wall street", "rates",
         "federal reserve", "recession", "unemployment", "cpi", "congress",
     ],
     "China": [
-        "china", "beijing", "yuan", "pboc", "tariffs", "shanghai", "manufacturing",
+        "china", "beijing", "yuan", "pboc", "tariffs", "shanghai",
         "xi jinping", "hong kong", "renminbi", "belt and road", "trade surplus",
     ],
     "Latin America (LATAM)": [
