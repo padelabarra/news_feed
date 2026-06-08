@@ -31,11 +31,12 @@ def deduplicate(articles: list[dict]) -> list[dict]:
     for article in articles:
         url = article.get("url", "")
         title = article.get("title", "").strip().lower()
-        if url and url in seen_urls:
-            continue
+        if url:
+            if url in seen_urls:
+                continue
+            seen_urls.add(url)
         if title and title in seen_titles:
             continue
-        seen_urls.add(url)
         seen_titles.add(title)
         unique.append(article)
     return unique

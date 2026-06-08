@@ -1,5 +1,5 @@
 from unittest.mock import patch, MagicMock
-from fetch_news import fetch_feed
+from fetch_news import fetch_feed, deduplicate
 
 
 def test_fetch_feed_returns_articles():
@@ -55,9 +55,6 @@ def test_fetch_feed_empty_feed():
     assert articles == []
 
 
-from fetch_news import deduplicate
-
-
 def test_deduplicate_by_url():
     articles = [
         {"title": "Article One", "url": "https://example.com/1", "summary": "", "source": "A"},
@@ -81,6 +78,15 @@ def test_deduplicate_keeps_unique_articles():
     articles = [
         {"title": "Article One", "url": "https://example.com/1", "summary": "", "source": "A"},
         {"title": "Article Two", "url": "https://example.com/2", "summary": "", "source": "B"},
+    ]
+    result = deduplicate(articles)
+    assert len(result) == 2
+
+
+def test_deduplicate_empty_url_articles_not_collapsed():
+    articles = [
+        {"title": "Article A", "url": "", "summary": "", "source": "A"},
+        {"title": "Article B", "url": "", "summary": "", "source": "B"},
     ]
     result = deduplicate(articles)
     assert len(result) == 2
