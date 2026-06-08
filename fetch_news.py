@@ -60,3 +60,43 @@ def categorize_articles(articles: list[dict]) -> dict[str, list[dict]]:
                 buckets[category].append(article)
                 break  # first matching category wins; avoids cross-listing
     return buckets
+
+
+SECTION_ICONS: dict[str, str] = {
+    "Global & Macro": "🌎 Global & Macro Economy",
+    "United States": "🇺🇸 United States",
+    "China": "🇨🇳 China",
+    "Latin America (LATAM)": "🏔️ Latin America (LATAM)",
+    "Chile Focus": "🇨🇱 Chile Focus",
+}
+
+RAW_DATA_LINKS = (
+    "## 🔗 Essential Raw Data Links\n\n"
+    "- [Banco Central de Chile Press Room](https://www.bcentral.cl/en/web/banco-central/press-room)\n"
+    "- [InvestChile News](https://investchile.gob.cl/news/)\n"
+)
+
+
+def generate_markdown(categories: dict[str, list[dict]], report_date: str) -> str:
+    lines = [
+        "# 📊 Daily Brief: Global, US, China & LATAM Macro Digest",
+        f"**Generated on:** {report_date}",
+        "",
+    ]
+
+    for category, icon_label in SECTION_ICONS.items():
+        articles = categories.get(category, [])
+        lines.append(f"## {icon_label}")
+        if not articles:
+            lines.append("*No relevant articles found today.*")
+        else:
+            for article in articles:
+                lines.append(f"### [{article['title']}]({article['url']}) — {article['source']}")
+                summary = article.get("summary", "").strip()
+                if summary:
+                    lines.append(f"> {summary[:300]}")
+                lines.append("")
+        lines.append("")
+
+    lines.append(RAW_DATA_LINKS)
+    return "\n".join(lines)

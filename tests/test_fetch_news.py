@@ -1,5 +1,5 @@
 from unittest.mock import patch, MagicMock
-from fetch_news import fetch_feed, deduplicate, categorize_articles
+from fetch_news import fetch_feed, deduplicate, categorize_articles, generate_markdown
 
 
 def test_fetch_feed_returns_articles():
@@ -159,3 +159,49 @@ def test_categorize_first_match_wins():
     # "markets" (Global & Macro) appears first in CATEGORIES, so this article lands there
     assert len(result["Global & Macro"]) == 1
     assert len(result["United States"]) == 0
+
+
+EMPTY_CATEGORIES = {
+    "Global & Macro": [],
+    "United States": [],
+    "China": [],
+    "Latin America (LATAM)": [],
+    "Chile Focus": [],
+}
+
+
+def test_generate_markdown_includes_date():
+    result = generate_markdown(EMPTY_CATEGORIES, "2026-06-06")
+    assert "2026-06-06" in result
+
+
+def test_generate_markdown_includes_section_headers():
+    result = generate_markdown(EMPTY_CATEGORIES, "2026-06-06")
+    assert "Global & Macro" in result
+    assert "United States" in result
+    assert "China" in result
+    assert "Latin America" in result
+    assert "Chile Focus" in result
+
+
+def test_generate_markdown_includes_article_title_and_source():
+    categories = {**EMPTY_CATEGORIES, "Chile Focus": [
+        {"title": "Copper prices surge", "url": "https://example.com/copper", "summary": "Strong demand from China", "source": "BioBioChile"},
+    ]}
+    result = generate_markdown(categories, "2026-06-06")
+    assert "Copper prices surge" in result
+    assert "BioBioChile" in result
+
+
+def test_generate_markdown_includes_raw_data_links():
+    result = generate_markdown(EMPTY_CATEGORIES, "2026-06-06")
+    assert "Banco Central de Chile" in result
+    assert "InvestChile" in result
+
+
+def test_generate_markdown_article_url_is_linked():
+    categories = {**EMPTY_CATEGORIES, "United States": [
+        {"title": "Rate hike", "url": "https://fed.gov/rates", "summary": "", "source": "NPR"},
+    ]}
+    result = generate_markdown(categories, "2026-06-06")
+    assert "https://fed.gov/rates" in result
