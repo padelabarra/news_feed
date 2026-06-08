@@ -155,8 +155,8 @@ FEEDS: list[tuple[str, str]] = [
     ("https://feeds.npr.org/1006/rss.xml", "NPR Business"),
     ("https://finance.yahoo.com/news/rssindex", "Yahoo Finance"),
     # China
-    ("http://www.scmp.com/rss/4/feed/", "SCMP China"),
-    ("http://www.scmp.com/rss/5/feed/", "SCMP Business"),
+    ("https://www.scmp.com/rss/4/feed/", "SCMP China"),
+    ("https://www.scmp.com/rss/5/feed/", "SCMP Business"),
     # Latin America
     ("https://feeds.bbci.co.uk/mundo/rss.xml", "BBC Mundo"),
     ("https://www.perfil.com/feed", "Perfil Argentina"),
