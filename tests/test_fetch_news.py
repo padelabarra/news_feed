@@ -205,3 +205,12 @@ def test_generate_markdown_article_url_is_linked():
     ]}
     result = generate_markdown(categories, "2026-06-06")
     assert "https://fed.gov/rates" in result
+
+
+def test_generate_markdown_no_summary_no_double_blank():
+    categories = {**EMPTY_CATEGORIES, "United States": [
+        {"title": "Rate hike", "url": "https://fed.gov/rates", "summary": "", "source": "NPR"},
+    ]}
+    result = generate_markdown(categories, "2026-06-06")
+    assert "\n\n\n" not in result
+    assert "> " not in result  # no blockquote for empty summary

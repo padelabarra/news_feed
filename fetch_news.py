@@ -92,10 +92,10 @@ def generate_markdown(categories: dict[str, list[dict]], report_date: str) -> st
         else:
             for article in articles:
                 lines.append(f"### [{article['title']}]({article['url']}) — {article['source']}")
-                summary = article.get("summary", "").strip()
+                summary = article.get("summary", "").strip().replace("\n", " ").replace("\r", "")
                 if summary:
                     lines.append(f"> {summary[:300]}")
-                lines.append("")
+                    lines.append("")
         lines.append("")
 
     lines.append(RAW_DATA_LINKS)
