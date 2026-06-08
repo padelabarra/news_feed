@@ -41,3 +41,15 @@ def test_fetch_feed_handles_missing_fields():
     assert len(articles) == 1
     assert articles[0]["title"] == "No Title"
     assert articles[0]["url"] == ""
+    assert articles[0]["summary"] == ""
+    assert articles[0]["source"] == "Sparse Source"
+
+
+def test_fetch_feed_empty_feed():
+    mock_feed = MagicMock()
+    mock_feed.entries = []
+
+    with patch("fetch_news.feedparser.parse", return_value=mock_feed):
+        articles = fetch_feed("https://example.com/rss", "Empty Source")
+
+    assert articles == []
