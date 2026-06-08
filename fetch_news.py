@@ -110,7 +110,7 @@ def send_email(html_content: str, report_date: str) -> None:
     receiver = os.environ["RECEIVER_EMAIL"]
 
     msg = MIMEMultipart("alternative")
-    msg["Subject"] = f"Daily Macro Brief: {report_date}"
+    msg["Subject"] = f"📊 Daily Macro Brief: {report_date}"
     msg["From"] = sender
     msg["To"] = receiver
     msg.attach(MIMEText(html_content, "html", "utf-8"))

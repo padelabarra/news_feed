@@ -267,6 +267,11 @@ def test_send_email_subject_contains_date(monkeypatch):
         mock_smtp_ssl.return_value.__exit__ = MagicMock(return_value=False)
         send_email("<html>content</html>", "2026-06-06")
 
+    import email as email_module
+    from email.header import decode_header, make_header
     raw_message = mock_server.sendmail.call_args[0][2]
-    assert "2026-06-06" in raw_message
-    assert "Daily Macro Brief" in raw_message
+    msg_obj = email_module.message_from_string(raw_message)
+    decoded_subject = str(make_header(decode_header(msg_obj["Subject"])))
+    assert "2026-06-06" in decoded_subject
+    assert "Daily Macro Brief" in decoded_subject
+    assert "📊" in decoded_subject
