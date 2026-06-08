@@ -43,11 +43,28 @@ def deduplicate(articles: list[dict]) -> list[dict]:
 
 
 CATEGORIES: dict[str, list[str]] = {
-    "Global & Macro": ["macroeconomy", "markets", "commodities", "supply chain", "global trade"],
-    "United States": ["usa", "us economy", "washington", "dollar", "inflation", "treasury", "wall street", "fed", "rates"],
-    "China": ["china", "beijing", "yuan", "pboc", "tariffs", "shanghai", "manufacturing"],
-    "Latin America (LATAM)": ["latam", "latinoamérica", "argentina", "brazil", "perú", "colombia", "mercados"],
-    "Chile Focus": ["chile", "santiago", "cobre", "copper", "litio", "lithium", "inflación", "tasas", "banco central"],
+    "Global & Macro": [
+        "macroeconomy", "markets", "commodities", "supply chain", "global trade",
+        "equity", "bonds", "interest rate", "central bank", "gdp", "trade deficit", "monetary",
+    ],
+    "United States": [
+        "usa", "us economy", "washington", "dollar", "inflation", "treasury",
+        "wall street", "fed", "rates",
+        "federal reserve", "recession", "unemployment", "cpi", "congress",
+    ],
+    "China": [
+        "china", "beijing", "yuan", "pboc", "tariffs", "shanghai", "manufacturing",
+        "xi jinping", "hong kong", "renminbi", "belt and road", "trade surplus",
+    ],
+    "Latin America (LATAM)": [
+        "latam", "latinoamérica", "argentina", "brazil", "perú", "colombia", "mercados",
+        "brasil", "elecciones", "economía", "petróleo", "deuda",
+    ],
+    "Chile Focus": [
+        "chile", "santiago", "cobre", "copper", "litio", "lithium", "inflación",
+        "tasas", "banco central",
+        "ipc", "pib", "minería", "bcentral", "hacienda", "peso chileno",
+    ],
 }
 
 

@@ -310,3 +310,57 @@ def test_main_calls_pipeline_and_writes_file(tmp_path, monkeypatch):
     assert brief_file.exists()
     content = brief_file.read_text()
     assert "Daily Brief" in content
+
+
+def test_categorize_global_macro_gdp():
+    articles = [{"title": "Global GDP growth slows amid monetary tightening", "summary": "", "url": "https://example.com/t1", "source": "Bloomberg"}]
+    result = categorize_articles(articles)
+    assert len(result["Global & Macro"]) == 1
+
+
+def test_categorize_global_macro_central_bank():
+    articles = [{"title": "Central bank raises interest rate to curb inflation", "summary": "", "url": "https://example.com/t2", "source": "Bloomberg"}]
+    result = categorize_articles(articles)
+    assert len(result["Global & Macro"]) == 1
+
+
+def test_categorize_us_federal_reserve():
+    articles = [{"title": "Federal Reserve signals pause in rate hikes", "summary": "", "url": "https://example.com/t3", "source": "Yahoo Finance"}]
+    result = categorize_articles(articles)
+    assert len(result["United States"]) == 1
+
+
+def test_categorize_us_unemployment():
+    articles = [{"title": "US unemployment claims rise for third consecutive week", "summary": "", "url": "https://example.com/t4", "source": "Yahoo Finance"}]
+    result = categorize_articles(articles)
+    assert len(result["United States"]) == 1
+
+
+def test_categorize_china_xi_jinping():
+    articles = [{"title": "Xi Jinping arrives in North Korea for state visit", "summary": "", "url": "https://example.com/t5", "source": "SCMP"}]
+    result = categorize_articles(articles)
+    assert len(result["China"]) == 1
+
+
+def test_categorize_china_hong_kong():
+    articles = [{"title": "Hong Kong property prices decline for fourth quarter", "summary": "", "url": "https://example.com/t6", "source": "SCMP"}]
+    result = categorize_articles(articles)
+    assert len(result["China"]) == 1
+
+
+def test_categorize_latam_brasil():
+    articles = [{"title": "Brasil eleva tasas de interés ante presión inflacionaria", "summary": "", "url": "https://example.com/t7", "source": "Perfil"}]
+    result = categorize_articles(articles)
+    assert len(result["Latin America (LATAM)"]) == 1
+
+
+def test_categorize_chile_ipc():
+    articles = [{"title": "IPC de mayo sorprende al alza en Chile", "summary": "", "url": "https://example.com/t8", "source": "Cooperativa"}]
+    result = categorize_articles(articles)
+    assert len(result["Chile Focus"]) == 1
+
+
+def test_categorize_chile_pib():
+    articles = [{"title": "PIB chileno crece 2.3% en primer trimestre de 2026", "summary": "", "url": "https://example.com/t9", "source": "Cooperativa"}]
+    result = categorize_articles(articles)
+    assert len(result["Chile Focus"]) == 1
