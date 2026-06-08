@@ -1,5 +1,6 @@
+import pytest
 from unittest.mock import patch, MagicMock
-from fetch_news import fetch_feed, deduplicate, categorize_articles, generate_markdown, send_email
+from fetch_news import fetch_feed, deduplicate, categorize_articles, generate_markdown, send_email, main, FEEDS
 
 
 def test_fetch_feed_returns_articles():
@@ -284,6 +285,30 @@ def test_send_email_unsupported_port_raises(monkeypatch):
     monkeypatch.setenv("SENDER_PASSWORD", "apppassword")
     monkeypatch.setenv("RECEIVER_EMAIL", "receiver@example.com")
 
-    import pytest
     with pytest.raises(ValueError, match="Unsupported SMTP_PORT"):
         send_email("<html>content</html>", "2026-06-06")
+
+
+def test_main_calls_pipeline_and_writes_file(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("SMTP_SERVER", "smtp.gmail.com")
+    monkeypatch.setenv("SMTP_PORT", "465")
+    monkeypatch.setenv("SENDER_EMAIL", "sender@example.com")
+    monkeypatch.setenv("SENDER_PASSWORD", "apppassword")
+    monkeypatch.setenv("RECEIVER_EMAIL", "receiver@example.com")
+
+    fake_article = {"title": "Test", "url": "https://example.com", "summary": "", "source": "Test"}
+
+    with patch("fetch_news.feedparser.parse") as mock_parse, \
+         patch("fetch_news.smtplib.SMTP_SSL") as mock_smtp:
+        mock_feed = MagicMock()
+        mock_feed.entries = [MagicMock(title="Test", link="https://example.com", summary="")]
+        mock_parse.return_value = mock_feed
+        mock_smtp.return_value.__enter__ = MagicMock(return_value=MagicMock())
+        mock_smtp.return_value.__exit__ = MagicMock(return_value=False)
+        main()
+
+    brief_file = tmp_path / "daily_brief.md"
+    assert brief_file.exists()
+    content = brief_file.read_text()
+    assert "Daily Brief" in content
